@@ -1,18 +1,22 @@
+
 public class Investigation {
 
     private Suspect[] suspects;
 
-     private int actualCulpritId = 5;
+    private final int actualCulpritId = 5;
+    private final int MAX_ATTEMPTS = 3;
 
-     private int attempts = 0;
+    private int attempts = 0;
 
-     private final int MAX_ATTEMPTS = 3;
+    private boolean caseSolved = false;
+    private boolean investigationFailed = false;
 
-     public Investigation(Suspect[] suspects) {
+    public Investigation(Suspect[] suspects) {
         this.suspects = suspects;
     }
 
-     public Suspect searchSuspect(int suspectId) {
+    // Search for a suspect using ID
+    public Suspect searchSuspect(int suspectId) {
 
         for (Suspect suspect : suspects) {
 
@@ -24,7 +28,8 @@ public class Investigation {
         return null;
     }
 
-     public void investigateSuspect(int suspectId) {
+    // Investigate a particular suspect
+    public void investigateSuspect(int suspectId) {
 
         Suspect suspect = searchSuspect(suspectId);
 
@@ -37,17 +42,20 @@ public class Investigation {
         suspect.displayDetails();
     }
 
-     public void accuseSuspect(int suspectId) {
+    // Accuse a suspect
+    public void accuseSuspect(int suspectId) {
 
-        if (attempts >= MAX_ATTEMPTS) {
-            System.out.println("INVESTIGATION FAILED!");
-            System.out.println("You have used all three attempts.");
-            System.out.println("The culprit escaped.");
+        if (caseSolved) {
+            System.out.println("The case has already been solved.");
             return;
         }
 
-        attempts++;
+        if (investigationFailed) {
+            System.out.println("Investigation is already over.");
+            return;
+        }
 
+        // Validate before consuming an attempt
         Suspect accused = searchSuspect(suspectId);
 
         if (accused == null) {
@@ -55,27 +63,59 @@ public class Investigation {
             return;
         }
 
+        attempts++;
+
         System.out.println("\nYou accused: " + accused.name);
 
         if (suspectId == actualCulpritId) {
+
+            caseSolved = true;
 
             System.out.println("\nCASE SOLVED!");
             System.out.println("You identified the culprit.");
             System.out.println("The missing question paper has been recovered.");
 
-             attempts = MAX_ATTEMPTS;
-
         } else {
 
             System.out.println("Incorrect accusation.");
-            System.out.println("Attempts remaining: "
-                    + (MAX_ATTEMPTS - attempts));
+
+            int remaining = MAX_ATTEMPTS - attempts;
+
+            System.out.println("Attempts remaining: " + remaining);
 
             if (attempts == MAX_ATTEMPTS) {
+
+                investigationFailed = true;
+
                 System.out.println("\nINVESTIGATION FAILED!");
                 System.out.println("You have used all three attempts.");
                 System.out.println("The culprit escaped.");
             }
         }
+    }
+
+    // Display investigation summary
+    public void displayInvestigationSummary() {
+
+        System.out.println("\n===== INVESTIGATION SUMMARY =====");
+
+        System.out.println("Attempts used: " + attempts);
+        System.out.println("Attempts remaining: "
+                + (MAX_ATTEMPTS - attempts));
+
+        if (caseSolved) {
+            System.out.println("Case Status: SOLVED");
+        }
+        else if (investigationFailed) {
+            System.out.println("Case Status: FAILED");
+        }
+        else {
+            System.out.println("Case Status: IN PROGRESS");
+        }
+    }
+
+    // Check whether investigation is completed
+    public boolean isInvestigationOver() {
+        return caseSolved || investigationFailed;
     }
 }
